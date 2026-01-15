@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glitchers Menu</title>
+<link rel="icon" href="icon.jpg" type="image/jpeg">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide"></script>
+
+<style>
+:root { --bg-color: rgba(15,23,42,0.7); --btn-color:#3b82f6; --text-color:#fff; }
+body {
+    background:url('background.png') no-repeat center center fixed;
+    background-size:cover;
+    height:100vh; overflow:hidden; color:var(--text-color);
+}
+.glass-panel { background:var(--bg-color); backdrop-filter:blur(15px); border-right:2px solid rgba(255,255,255,0.2); }
+
+.chrome-btn {
+    background: linear-gradient(145deg,#e6e6e6,#ffffff);
+    box-shadow:5px 5px 10px #b3b3b3,-5px -5px 10px #ffffff;
+    color:#333; border:1px solid #ccc;
+    transition:.25s;
+}
+.chrome-btn:hover { transform:scale(1.05); }
+.chrome-btn:active { transform:scale(.95); }
+
+.modal-bg {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,.6);
+    display:none; align-items:center; justify-content:center;
+    z-index:999;
+}
+.modal {
+    background:#0f172a;
+    padding:2rem;
+    border-radius:1.5rem;
+    width:400px;
+    box-shadow:0 0 40px black;
+}
+
+.editor-container {
+    display:flex; flex:1; overflow:hidden; border:4px solid rgba(255,255,255,0.1); border-radius:1.5rem;
+    font-family: monospace;
+}
+.line-numbers {
+    background:rgba(0,0,0,0.6); color:#999; padding:1rem; text-align:right; user-select:none;
+    line-height:1.5rem; white-space:pre;
+}
+#code {
+    background:rgba(0,0,0,0.8); color:white; flex:1; padding:1rem;
+    border:none; outline:none; resize:none; line-height:1.5rem;
+}
+
+.bookmarklet-box {
+    background: rgba(255,0,0,0.25);
+    border: 3px dashed #ff5555;
+    padding: 1.8rem 1rem;
+    text-align: center;
+    font-family: monospace;
+    font-size: 1.4rem;
+    font-weight: bold;
+    cursor: grab;
+    user-select: none;
+    color: #ffdddd;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(255,0,0,0.3);
+}
+.bookmarklet-box:hover { background: rgba(255,0,0,0.35); }
+.bookmarklet-box:active { cursor: grabbing; transform: scale(0.98); }
+
+/* Soundboard styles */
+.sound-btn {
+    background: rgba(59,130,246,0.3);
+    border: 1px solid #3b82f6;
+    padding: 1rem;
+    margin: 0.5rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+.sound-btn:hover { background: rgba(59,130,246,0.5); transform: translateY(-2px); }
+.sound-btn.active { background: rgba(34,197,94,0.5); border-color: #22c55e; font-weight: bold; }
+</style>
+</head>
+
+<body class="flex">
+
+<nav class="w-72 glass-panel p-6 flex flex-col gap-6">
+    <div class="flex items-center gap-3 mb-8">
+        <img src="icon.jpg" class="w-10 h-10">
+        <h1 class="text-2xl font-black italic" style="color:var(--btn-color)">Glitchers Menu</h1>
+    </div>
+
+    <button onclick="show('exploits')" class="chrome-btn p-4 rounded-xl font-bold">EXPLOITS</button>
+    <button onclick="show('editor')" class="chrome-btn p-4 rounded-xl font-bold">EDITOR</button>
+    <button onclick="show('ai')" class="chrome-btn p-4 rounded-xl font-bold">AI HUB</button>
+    <button onclick="show('search')" class="chrome-btn p-4 rounded-xl font-bold">SEARCH</button>
+    <button onclick="show('youtube')" class="chrome-btn p-4 rounded-xl font-bold">YOUTUBE</button>
+    <button onclick="show('ixlcheat')" class="chrome-btn p-4 rounded-xl font-bold text-red-300 hover:text-red-100">IXL CHEAT</button>
+    <button onclick="show('soundboard')" class="chrome-btn p-4 rounded-xl font-bold text-purple-300 hover:text-purple-100">SOUNDBOARD</button>
+</nav>
+
+<main class="flex-1 flex flex-col">
+
+<section id="exploits" class="h-full p-10 flex flex-col gap-6">
+    <h2 class="text-4xl font-black">Tab Spawner</h2>
+
+    <div class="flex gap-6 items-end">
+        <div class="flex-1">
+            <label class="block font-bold mb-2">Title</label>
+            <input id="titleA" placeholder="e.g. LOL" class="w-full p-4 rounded-xl bg-black/50 border border-white/20">
+        </div>
+        <div class="flex-1">
+            <label class="block font-bold mb-2">Title</label>
+            <input id="titleB" placeholder="e.g. FART (optional)" class="w-full p-4 rounded-xl bg-black/50 border border-white/20">
+        </div>
+    </div>
+
+    <label class="font-bold mt-4">Tabs: <span id="countLabel">1</span></label>
+    <input type="range" min="1" max="500" value="1"
+        oninput="countLabel.textContent=this.value" id="tabCount">
+
+    <button onclick="spawnTabs()" class="chrome-btn p-4 rounded-xl font-bold mt-4">Spawn Tabs</button>
+
+    <div class="mt-10 border-t border-white/20 pt-8">
+        <h3 class="text-2xl font-bold mb-4">Change Current Tab Title</h3>
+        <input 
+            id="newTabTitle" 
+            placeholder="Enter new tab title..." 
+            class="w-full p-4 rounded-xl bg-black/50 border border-white/20 mb-3"
+        >
+        <button 
+            onclick="changeTabTitle()"
+            class="chrome-btn p-4 rounded-xl font-bold w-full"
+        >
+            Done / Set Title
+        </button>
+    </div>
+</section>
+
+<section id="editor" class="hidden h-full p-4 flex flex-col gap-4">
+    <div class="flex justify-between">
+        <select id="lang" class="bg-black/50 p-4 rounded-xl border border-white/20">
+            <option>HTML</option>
+            <option>C++</option>
+            <option>Python</option>
+            <option>Powershell</option>
+            <option>Java</option>
+            <option>Batch</option>
+            <option>Rust</option>
+            <option>Other</option>
+        </select>
+
+        <div class="flex gap-4">
+            <button onclick="insertTemplate()" class="chrome-btn px-6 py-3 font-bold">TEMPLATE</button>
+            <button onclick="openSaveModal()" class="chrome-btn px-6 py-3 font-bold bg-green-400">SAVE AS</button>
+            <button onclick="code.value=''; updateLines()" class="chrome-btn px-6 py-3 font-bold bg-red-400">CANCEL</button>
+        </div>
+    </div>
+
+    <div class="editor-container">
+        <pre id="lines" class="line-numbers"></pre>
+        <textarea id="code" oninput="updateLines()" onscroll="lines.scrollTop=this.scrollTop"></textarea>
+    </div>
+</section>
+
+<section id="ai" class="hidden h-full">
+    <iframe src="https://zzzcode.ai" class="w-full h-full"></iframe>
+</section>
+
+<section id="search" class="hidden h-full p-4">
+    <iframe src="https://www.google.com/search?q=lol&igu=1" class="w-full h-full"></iframe>
+</section>
+
+<section id="youtube" class="hidden h-full p-4">
+    <iframe src="https://www.youtube.com" class="w-full h-full"></iframe>
+</section>
+
+<section id="ixlcheat" class="hidden h-full p-10 flex flex-col gap-6">
+    <h2 class="text-4xl font-black text-red-400">IXL CHEAT (mret)</h2>
+    
+    <p class="text-xl font-bold">Step 1: Open IXL</p>
+    <button onclick="window.open('https://www.ixl.com', '_blank')" 
+            class="chrome-btn p-5 rounded-xl font-bold text-lg bg-red-600 text-white hover:bg-red-700 w-full max-w-md">
+        Open IXL →
+    </button>
+
+    <div class="mt-10">
+        <p class="text-xl font-bold mb-4">Step 2: Grab the mret Bookmarklet</p>
+        <p class="text-gray-300 mb-4 leading-relaxed">
+            Drag the red box below to your bookmarks bar (hit Ctrl+Shift+B if it's hidden).<br>
+            Or click the button to copy the code → then add a new bookmark and paste it in the URL spot.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-6 items-center">
+            <div id="bookmarkletDrag" 
+                 class="bookmarklet-box flex-1"
+                 draggable="true"
+                 ondragstart="event.dataTransfer.setData('text/plain', this.getAttribute('data-code'))">
+                mret
+            </div>
+
+            <button onclick="copyMretBookmarklet()" 
+                    class="chrome-btn px-10 py-6 font-bold text-xl bg-green-600 text-white hover:bg-green-700 shadow-lg">
+                Copy Code
+            </button>
+        </div>
+
+        <p id="copyFeedback" class="text-lg text-green-400 mt-4 hidden font-bold">Copied! Paste into a new bookmark's URL field now.</p>
+    </div>
+
+    <div class="mt-8 text-sm text-gray-400">
+        • Powered by mret.baby (free AI IXL answers, no key needed).<br>
+        • Click the bookmark on ixl.com to run.<br>
+        • Works Chrome/Edge/Firefox best. Mobile bookmarklets can be finicky.<br>
+        • Stay lowkey — use responsibly.
+    </div>
+</section>
+
+<!-- NEW SOUNDBOARD SECTION -->
+<section id="soundboard" class="hidden h-full p-10 flex flex-col gap-6 overflow-y-auto">
+    <h2 class="text-4xl font-black text-purple-400">SoundBoard</h2>
+
+    <div class="flex gap-4 items-center flex-wrap">
+        <button onclick="selectFolder()" class="chrome-btn px-6 py-3 font-bold bg-purple-600 text-white hover:bg-purple-700">
+            Select sounds folder
+        </button>
+
+        <button onclick="toggleLoop()" id="loopBtn" class="chrome-btn px-6 py-3 font-bold bg-gray-600">
+            Loop: Off
+        </button>
+
+        <button onclick="refreshSounds()" class="chrome-btn px-6 py-3 font-bold bg-indigo-600 hover:bg-indigo-700">
+            Refresh Soundboard
+        </button>
+    </div>
+
+    <p id="status" class="text-gray-300 mt-4">No folder selected. Click "Select sounds folder" to load your .mp3 files (Chrome/Edge recommended).</p>
+
+    <div id="soundList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6"></div>
+</section>
+
+</main>
+
+<div id="saveModal" class="modal-bg">
+    <div class="modal">
+        <h3 class="font-bold mb-4">File name?</h3>
+        <input id="filename" class="w-full p-3 rounded-xl bg-black/50 border border-white/20 mb-4">
+        <div class="flex justify-end gap-4">
+            <button onclick="closeSaveModal()" class="chrome-btn px-4 py-2">Cancel</button>
+            <button onclick="saveFile()" class="chrome-btn px-4 py-2 bg-green-400 font-bold">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+lucide.createIcons();
+const code = document.getElementById('code');
+const lines = document.getElementById('lines');
+
+const mretCode = `javascript:(async()=>{if(!location.hostname.includes(atob("aXhsLmNvbQ==")))return alert(\`You're not on \${atob("SVhM") }!\`);if(window.mret)return alert("mret already loaded");window.mret={api:"https://mret.baby/"};let frame=document.createElement("iframe");frame.src="/dv3/"+Math.random().toString(36).slice(2),frame.style.display="none",frame.id="MretContext",document.body.appendChild(frame),window.mret.context=frame.contentWindow,window.mret.fetch=window.mret.context.fetch.bind(window.mret.context);let fetchInterval=setInterval(async()=>{await window.mret.fetch(window.mret.api+"client.js?"+Date.now()).then(async r=>{if(200===r.status)return clearInterval(fetchInterval),eval(await r.text())})},1e3)})();`;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const dragBox = document.getElementById('bookmarkletDrag');
+    if (dragBox) dragBox.setAttribute('data-code', mretCode);
+});
+
+function copyMretBookmarklet() {
+    navigator.clipboard.writeText(mretCode).then(() => {
+        const fb = document.getElementById('copyFeedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 5000);
+    }).catch(() => alert("Copy failed — highlight the code manually or try drag instead."));
+}
+
+function show(id){
+    document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+}
+
+function updateLines(){
+    lines.textContent = Array(code.value.split('\n').length).fill(0).map((_,i)=>i+1).join('\n');
+}
+
+function insertTemplate(){
+    const t={
+        HTML:`<!DOCTYPE html>\n<html>\n<body>\n\n</body>\n</html>`,
+        "C++":`#include <iostream>\nint main(){}`,
+        Python:`def main():\n    pass`,
+        Powershell:`Write-Host "Hello"`,
+        Java:`public class Main {}`,
+        Batch:`@echo off\necho Hello`,
+        Rust:`fn main(){}`,
+        Other:``
+    };
+    code.value=t[document.getElementById('lang').value]||'';
+    updateLines();
+}
+
+function openSaveModal(){ document.getElementById('saveModal').style.display='flex'; }
+function closeSaveModal(){ document.getElementById('saveModal').style.display='none'; }
+
+function saveFile(){
+    let name=document.getElementById('filename').value.trim()||Math.random().toString(36).slice(2,11);
+    const ext={HTML:'html','C++':'cpp',Python:'py',Powershell:'ps1',Java:'java',Batch:'bat',Rust:'rs',Other:'txt'};
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([code.value]));
+    a.download=`${name}.${ext[document.getElementById('lang').value]||'txt'}`;
+    a.click();
+    closeSaveModal(); document.getElementById('filename').value='';
+}
+
+function randomName(){
+    return Math.random().toString(36).slice(2,11);
+}
+
+function spawnTabs(){
+    const count = parseInt(document.getElementById('tabCount').value) || 1;
+    const titleA = document.getElementById('titleA').value.trim();
+    const titleB = document.getElementById('titleB').value.trim();
+
+    let titles = [];
+    if (!titleA) {
+        titles = Array(count).fill().map(randomName);
+    } else if (!titleB) {
+        titles = Array(count).fill(titleA);
+    } else {
+        for (let i = 0; i < count; i++) {
+            titles.push(i % 2 === 0 ? titleA : titleB);
+        }
+    }
+
+    for (let i = 0; i < count; i++) {
+        const w = window.open('about:blank');
+        if (w) w.document.title = titles[i];
+    }
+}
+
+function changeTabTitle() {
+    const newTitle = document.getElementById('newTabTitle').value.trim();
+    if (newTitle) {
+        document.title = newTitle;
+        alert(`Tab title set to: "${newTitle}"`);
+    } else {
+        alert("Enter a title first dude!");
+    }
+}
+
+// === SoundBoard Logic ===
+let directoryHandle = null;
+let currentAudio = null;
+let isLooping = false;
+let currentButton = null;
+
+async function selectFolder() {
+    try {
+        directoryHandle = await window.showDirectoryPicker();
+        document.getElementById('status').textContent = `Loaded folder: ${directoryHandle.name}`;
+        await loadSounds();
+    } catch (err) {
+        document.getElementById('status').textContent = 'Folder access cancelled or denied.';
+        console.error(err);
+    }
+}
+
+async function loadSounds() {
+    if (!directoryHandle) return;
+
+    const soundList = document.getElementById('soundList');
+    soundList.innerHTML = '';
+
+    try {
+        for await (const entry of directoryHandle.values()) {
+            if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.mp3')) {
+                const btn = document.createElement('button');
+                btn.className = 'sound-btn';
+                btn.textContent = entry.name.replace(/\.mp3$/i, '');
+                btn.dataset.filename = entry.name;
+                btn.onclick = () => togglePlay(entry, btn);
+                soundList.appendChild(btn);
+            }
+        }
+
+        if (soundList.children.length === 0) {
+            document.getElementById('status').textContent += ' (No .mp3 files found)';
+        }
+    } catch (err) {
+        document.getElementById('status').textContent = 'Error reading folder contents.';
+        console.error(err);
+    }
+}
+
+async function togglePlay(fileHandle, button) {
+    // Stop/pause current if playing
+    if (currentAudio && !currentAudio.paused) {
+        currentAudio.pause();
+        if (currentButton) currentButton.classList.remove('active');
+    }
+
+    // If same button clicked → just stop
+    if (currentAudio && currentButton === button) {
+        currentAudio = null;
+        currentButton = null;
+        return;
+    }
+
+    try {
+        const file = await fileHandle.getFile();
+        const url = URL.createObjectURL(file);
+
+        currentAudio = new Audio(url);
+        currentAudio.loop = isLooping;
+        currentAudio.play();
+
+        button.classList.add('active');
+        currentButton = button;
+
+        currentAudio.onended = () => {
+            if (!isLooping) {
+                button.classList.remove('active');
+                currentAudio = null;
+                currentButton = null;
+            }
+        };
+
+    } catch (err) {
+        console.error('Playback failed:', err);
+        alert('Could not play this file — check console.');
+    }
+}
+
+function toggleLoop() {
+    isLooping = !isLooping;
+    const btn = document.getElementById('loopBtn');
+    btn.textContent = `Loop: ${isLooping ? 'On' : 'Off'}`;
+    btn.classList.toggle('bg-green-600', isLooping);
+    btn.classList.toggle('bg-gray-600', !isLooping);
+
+    if (currentAudio) currentAudio.loop = isLooping;
+}
+
+async function refreshSounds() {
+    if (directoryHandle) {
+        await loadSounds();
+        document.getElementById('status').textContent = `Refreshed: ${directoryHandle.name}`;
+    } else {
+        document.getElementById('status').textContent = 'No folder selected yet.';
+    }
+}
+
+updateLines();
+</script>
+
+</body>
+</html>
